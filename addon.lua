@@ -1,9 +1,6 @@
 local addonName, addon = ...
 local L = addon.L
 
-addon.data = {}
-addon.data.salvage = {}
-
 local modifier
 
 local ERR_COLOR = CreateColor(1, 32/255, 32/255)

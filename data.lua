@@ -1,0 +1,3 @@
+local _, addon = ...
+addon.data = {}
+addon.data.salvage = {}
