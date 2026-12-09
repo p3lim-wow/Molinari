@@ -5,9 +5,7 @@ local modifier
 
 local ERR_COLOR = CreateColor(1, 32/255, 32/255)
 local TEMPLATES = {
-	'SecureActionButtonTemplate',
-	'SecureHandlerAttributeTemplate',
-	'SecureHandlerEnterLeaveTemplate',
+	'InsecureActionButtonTemplate',
 }
 
 if AutoCastShine_AutoCastStart then
@@ -160,27 +158,23 @@ function Molinari:ApplyItem(item, key, color)
 	end
 end
 
--- update attribute driver with the correct modifiers
-function Molinari:UpdateAttributeDriver()
-	if modifier == 'CTRL' then
-		addon:Defer('RegisterAttributeDriver', self, 'visibility', '[mod:alt,mod:ctrl] show; hide')
-	elseif modifier == 'SHIFT' then
-		addon:Defer('RegisterAttributeDriver', self, 'visibility', '[mod:alt,mod:shift] show; hide')
-	else
-		addon:Defer('RegisterAttributeDriver', self, 'visibility', '[mod:alt] show; hide')
+-- set the action type for the configured modifier combination when shown
+Molinari:HookScript('OnShow', function(self)
+	local actionType
+	if self:GetAttribute('spell') then
+		actionType = 'spell'
+	elseif self:GetAttribute('item') then
+		actionType = 'item'
+	elseif self:GetAttribute('macrotext') then
+		actionType = 'macro'
 	end
-end
 
--- update secure attribute type when setting the action
-Molinari:HookScript('OnAttributeChanged', function(self, name)
-	if name == 'spell' or name == 'item' or name == 'macrotext' then
-		if modifier == 'CTRL' then
-			self:SetAttribute('alt-ctrl-type1', name:gsub('macrotext', 'macro'))
-		elseif modifier == 'SHIFT' then
-			self:SetAttribute('alt-shift-type1', name:gsub('macrotext', 'macro'))
-		else
-			self:SetAttribute('alt-type1', name:gsub('macrotext', 'macro'))
-		end
+	if modifier == 'CTRL' then
+		self:SetAttribute('alt-ctrl-type1', actionType)
+	elseif modifier == 'SHIFT' then
+		self:SetAttribute('alt-shift-type1', actionType)
+	else
+		self:SetAttribute('alt-type1', actionType)
 	end
 end)
 
@@ -195,61 +189,54 @@ Molinari:HookScript('OnShow', function(self)
 	self:SetSize(width * scaleMultiplier, height * scaleMultiplier)
 end)
 
--- set attribute to trigger EnterLeave driver
-Molinari:HookScript('OnShow', function(self)
-	self:SetAttribute('_entered', true)
-end)
-
--- use EnterLeave to securely deactivate when the mouse leaves the item
-Molinari:SetAttribute('_onleave', 'self:ClearAllPoints();self:Hide()')
-
--- use attribute driver to securely deactivate when the modifier key is released
-Molinari:SetAttribute('_onattributechanged', [[
-	if name == 'visibility' and value == 'hide' and self:IsShown() then
-		self:ClearAllPoints()
-		self:Hide()
-	end
-]])
-
 -- reset attributes when hidden
 Molinari:HookScript('OnHide', function(self)
 	self.itemLink = nil
 	self.spellID = nil
 	self.itemID = nil
-	addon:DeferMethod(self, 'SetAttribute', 'target-bag')
-	addon:DeferMethod(self, 'SetAttribute', 'target-slot')
-	addon:DeferMethod(self, 'SetAttribute', '_entered', false)
+
+	self:ClearAttributes()
+end)
+
+-- deactivate when the mouse leaves the item
+Molinari:HookScript('OnLeave', function(self)
+	GameTooltip_Hide()
+	self:Hide()
 end)
 
 -- tooltips
-Molinari:HookScript('OnLeave', GameTooltip_Hide)
 Molinari:HookScript('OnEnter', tooltipShow)
 
 -- hide whenever a bag update occurs
 function addon:BAG_UPDATE_DELAYED()
-	if Molinari:IsShown() and not InCombatLockdown() then
+	if Molinari:IsShown() then
 		Molinari:Hide()
 	end
 end
 
--- force-update tooltip whenever a modifier changes, as the state driver doesn't handle OnEnter
-function addon:MODIFIER_STATE_CHANGED()
-	if InCombatLockdown() then
-		return
-	end
-
+-- hide when entering combat, clicks don't work in combat anyways
+function addon:PLAYER_REGEN_DISABLED()
 	if Molinari:IsShown() then
-		tooltipShow(Molinari)
+		Molinari:Hide()
+	end
+end
 
+-- deactivate when the modifier is released, or activate when it's pressed while hovering an item
+function addon:MODIFIER_STATE_CHANGED()
+	if Molinari:IsShown() then
 		if modifier == 'CTRL' and not IsControlKeyDown() then
-			addon:DeferMethod(Molinari, 'Hide')
+			tooltipShow(Molinari)
 		elseif modifier ~= 'CTRL' and IsControlKeyDown() then
-			addon:DeferMethod(Molinari, 'Hide')
+			tooltipShow(Molinari)
 		elseif modifier == 'SHIFT' and not IsShiftKeyDown() then
-			addon:DeferMethod(Molinari, 'Hide')
+			tooltipShow(Molinari)
 		elseif modifier ~= 'SHIFT' and IsShiftKeyDown() then
-			addon:DeferMethod(Molinari, 'Hide')
+			tooltipShow(Molinari)
+		else
+			Molinari:Hide()
 		end
+	elseif InCombatLockdown() then
+		return
 	elseif GameTooltip:IsShown() then
 		if GameTooltip:IsForbidden() or GameTooltip:IsProtected() then
 			return
@@ -282,10 +269,8 @@ function addon:MODIFIER_STATE_CHANGED()
 	end
 end
 
--- update state driver when setting changes
 addon:RegisterOptionCallback('modifier', function(value)
 	modifier = value
-	addon:DeferMethod(Molinari, 'UpdateAttributeDriver')
 end)
 
 if not AutoCastShine_AutoCastStart then
