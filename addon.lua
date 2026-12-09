@@ -23,6 +23,22 @@ local function tooltipHelp(msg, color)
 	GameTooltip:Show() -- re-render
 end
 
+local function isModifierDown()
+	if not IsAltKeyDown() then
+		return false
+	elseif modifier == 'CTRL' and not IsControlKeyDown() then
+		return false
+	elseif modifier ~= 'CTRL' and IsControlKeyDown() then
+		return false
+	elseif modifier == 'SHIFT' and not IsShiftKeyDown() then
+		return false
+	elseif modifier ~= 'SHIFT' and IsShiftKeyDown() then
+		return false
+	end
+
+	return true
+end
+
 local function tooltipHook(tooltip, item)
 	if tooltip:GetOwner() == Molinari then
 		-- don't trigger on our own tooltips
@@ -39,15 +55,7 @@ local function tooltipHook(tooltip, item)
 		return
 	elseif (AuctionFrame or AuctionHouseFrame) and (AuctionFrame or AuctionHouseFrame):IsVisible() then
 		return
-	elseif not IsAltKeyDown() then
-		return
-	elseif modifier == 'CTRL' and not IsControlKeyDown() then
-		return
-	elseif modifier ~= 'CTRL' and IsControlKeyDown() then
-		return
-	elseif modifier == 'SHIFT' and not IsShiftKeyDown() then
-		return
-	elseif modifier ~= 'SHIFT' and IsShiftKeyDown() then
+	elseif not isModifierDown() then
 		return
 	end
 
@@ -224,13 +232,7 @@ end
 -- deactivate when the modifier is released, or activate when it's pressed while hovering an item
 function addon:MODIFIER_STATE_CHANGED()
 	if Molinari:IsShown() then
-		if modifier == 'CTRL' and not IsControlKeyDown() then
-			tooltipShow(Molinari)
-		elseif modifier ~= 'CTRL' and IsControlKeyDown() then
-			tooltipShow(Molinari)
-		elseif modifier == 'SHIFT' and not IsShiftKeyDown() then
-			tooltipShow(Molinari)
-		elseif modifier ~= 'SHIFT' and IsShiftKeyDown() then
+		if isModifierDown() then
 			tooltipShow(Molinari)
 		else
 			Molinari:Hide()
