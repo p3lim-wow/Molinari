@@ -42,7 +42,7 @@ for row in util.dbc('spelleffect'):
   numSpellReagents[row.SpellID] = row.EffectBasePointsF
 
 # check spell names
-for row in util.dbc('spellname'):
+for row in util.dbc(util.interface >= 120200 and 'spell' or 'spellname'):
   if row.ID in spellSalvageIDs:
     if not row.Name_lang.endswith(PROFESSION_SALVAGE_SUFFIX):
       # sadly the only proper way to check if it's the correct salvage spell,
