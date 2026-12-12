@@ -4390,4 +4390,9 @@ addon.data.nondisenchantable = {
 	[277469] = true, -- Secondhand Band of Devastation
 	[280404] = true, -- Lordaeron Forever Tabard
 	[280448] = true, -- Shen'dorei Tabard
+	[293300] = true, -- Winking Eye of Love
+	[293301] = true, -- Heartbreak Charm
+	[293302] = true, -- Sweet Perfume Broach
+	[293303] = true, -- Choker of the Pure Heart
+	[293304] = true, -- Shard of Pirouetting Happiness
 }
