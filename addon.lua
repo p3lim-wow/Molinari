@@ -178,8 +178,8 @@ function Molinari:ApplyItem(item, key, color)
 	end
 end
 
--- set the action type for the configured modifier combination when shown
 Molinari:HookScript('OnShow', function(self)
+	-- set the action type for the configured modifier combination
 	local actionType
 	if self:GetAttribute('spell') then
 		actionType = 'spell'
@@ -196,10 +196,7 @@ Molinari:HookScript('OnShow', function(self)
 	else
 		self:SetAttribute('alt-type1', actionType)
 	end
-end)
 
--- re-anchor when shown
-Molinari:HookScript('OnShow', function(self)
 	-- some addons put slots into a scrollframe for whatever reason, which we can't anchor to,
 	-- lets calculate anchors ourselves instead, adjusting for scale
 	local left, bottom, width, height = GameTooltip:GetOwner():GetScaledRect()
@@ -210,19 +207,13 @@ Molinari:HookScript('OnShow', function(self)
 
 	-- the glow texture needs to extend beyond the item slot
 	Glow:SetSize(width * scaleMultiplier * 1.4, height * scaleMultiplier * 1.4)
-end)
-
--- animate glow while shown
-Molinari:HookScript('OnShow', function()
 	GlowAnimation:Play()
 end)
 
-Molinari:HookScript('OnHide', function()
-	GlowAnimation:Stop()
-end)
-
--- reset attributes when hidden
 Molinari:HookScript('OnHide', function(self)
+	GlowAnimation:Stop()
+
+	-- reset state
 	self.itemLink = nil
 	self.spellID = nil
 	self.itemID = nil
@@ -241,16 +232,12 @@ Molinari:HookScript('OnEnter', tooltipShow)
 
 -- hide whenever a bag update occurs
 function addon:BAG_UPDATE_DELAYED()
-	if Molinari:IsShown() then
-		Molinari:Hide()
-	end
+	Molinari:Hide()
 end
 
 -- hide when entering combat, clicks don't work in combat anyways
 function addon:PLAYER_REGEN_DISABLED()
-	if Molinari:IsShown() then
-		Molinari:Hide()
-	end
+	Molinari:Hide()
 end
 
 -- deactivate when the modifier is released, or activate when it's pressed while hovering an item
