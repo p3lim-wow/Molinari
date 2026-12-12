@@ -68,7 +68,6 @@ read_globals = {
 	'GetNumSkillLines', -- classic
 	'GetScreenWidth',
 	'GetSkillLineInfo', -- classic
-	'GetSpellInfo', -- classic
 	'GetTradeTargetItemLink',
 	'InCombatLockdown',
 	'IsAltKeyDown',
