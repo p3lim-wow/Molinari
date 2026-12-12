@@ -4,18 +4,30 @@ local L = addon.L
 local modifier
 
 local ERR_COLOR = CreateColor(1, 32/255, 32/255)
-local TEMPLATES = {
-	'InsecureActionButtonTemplate',
-}
 
-if AutoCastShine_AutoCastStart then
-	-- AutoCastShine was removed in 11.0, but we'll keep on using it in classic
-	table.insert(TEMPLATES, 'AutoCastShineTemplate')
-end
-
-local Molinari = addon:CreateButton('Button', addonName, UIParent, table.concat(TEMPLATES, ','))
+local Molinari = addon:CreateButton('Button', addonName, UIParent, 'InsecureActionButtonTemplate')
 Molinari:SetFrameStrata('TOOLTIP')
 Molinari:Hide()
+
+-- glow animation
+local Glow = Molinari:CreateTexture(nil, 'ARTWORK')
+Glow:SetPoint('CENTER')
+Glow:SetAtlas('UI-HUD-ActionBar-Proc-Loop-Flipbook')
+Glow:SetDesaturated(true) -- it's normally yellow, can't color that
+
+local GlowAnimation = Molinari:CreateAnimationGroup()
+GlowAnimation:SetLooping('REPEAT')
+
+local FlipBook = GlowAnimation:CreateAnimation('FlipBook')
+FlipBook:SetTarget(Glow)
+FlipBook:SetDuration(1)
+FlipBook:SetFlipBookColumns(5)
+FlipBook:SetFlipBookRows(6)
+FlipBook:SetFlipBookFrames(30)
+
+function Molinari:SetColor(color)
+	Glow:SetVertexColor(color:GetRGB())
+end
 
 local function tooltipHelp(msg, color)
 	GameTooltip:AddLine(' ')
@@ -195,6 +207,18 @@ Molinari:HookScript('OnShow', function(self)
 	self:ClearAllPoints()
 	self:SetPoint('BOTTOMLEFT', left * scaleMultiplier, bottom * scaleMultiplier)
 	self:SetSize(width * scaleMultiplier, height * scaleMultiplier)
+
+	-- the glow texture needs to extend beyond the item slot
+	Glow:SetSize(width * scaleMultiplier * 1.4, height * scaleMultiplier * 1.4)
+end)
+
+-- animate glow while shown
+Molinari:HookScript('OnShow', function()
+	GlowAnimation:Play()
+end)
+
+Molinari:HookScript('OnHide', function()
+	GlowAnimation:Stop()
 end)
 
 -- reset attributes when hidden
@@ -274,50 +298,3 @@ end
 addon:RegisterOptionCallback('modifier', function(value)
 	modifier = value
 end)
-
-if not AutoCastShine_AutoCastStart then
-	-- glow animation
-	local Glow = Molinari:CreateTexture(nil, 'ARTWORK')
-	Glow:SetPoint('CENTER')
-	Glow:SetAtlas('UI-HUD-ActionBar-Proc-Loop-Flipbook')
-	Glow:SetDesaturated(true) -- it's normally yellow, can't color that
-
-	local Animation = Molinari:CreateAnimationGroup()
-	Animation:SetLooping('REPEAT')
-
-	local FlipBook = Animation:CreateAnimation('FlipBook')
-	FlipBook:SetTarget(Glow)
-	FlipBook:SetDuration(1)
-	FlipBook:SetFlipBookColumns(5)
-	FlipBook:SetFlipBookRows(6)
-	FlipBook:SetFlipBookFrames(30)
-
-	function Molinari:SetColor(color)
-		Glow:SetVertexColor(color:GetRGB())
-
-		-- need to adjust the size too
-		local width, height = self:GetSize()
-		Glow:SetSize(width * 1.4, height * 1.4)
-	end
-
-	Molinari:HookScript('OnShow', function()
-		Animation:Play()
-	end)
-
-	Molinari:HookScript('OnHide', function()
-		Animation:Stop()
-	end)
-else
-	-- use AutoCastShine
-	function Molinari:SetColor(color)
-		AutoCastShine_AutoCastStart(self, color:GetRGB())
-	end
-
-	-- adjust the glow sparkles
-	for _, sparkle in next, Molinari.sparkles do
-		sparkle:SetHeight(sparkle:GetHeight() * 3)
-		sparkle:SetWidth(sparkle:GetWidth() * 3)
-	end
-
-	Molinari:HookScript('OnHide', AutoCastShine_AutoCastStop)
-end
