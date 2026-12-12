@@ -10,15 +10,11 @@ ignore = {
 }
 
 globals = {
-	-- FrameXML objects we mutate
-	'StaticPopupDialogs', -- FrameXML/StaticPopup.lua
-
 	-- exposed globals
 	'Molinari',
 
 	-- savedvariables
 	'MolinariDB3',
-	'MolinariDB2', -- old
 }
 
 read_globals = {
@@ -35,7 +31,6 @@ read_globals = {
 	'PaperDollFrameItemFlyoutButtons', -- classic
 
 	-- FrameXML functions
-
 	'CopyTable',
 	'CreateColor',
 	'GameTooltip_Hide',
@@ -44,12 +39,7 @@ read_globals = {
 	'ALT_KEY',
 	'ALT_KEY_TEXT',
 	'CTRL_KEY',
-	'ERR_USE_LOCKED_WITH_SPELL_S',
-	'ITEM_DISENCHANT_NOT_DISENCHANTABLE',
-	'NPEV2_ABILITYINITIAL', -- retail
-	'NPEV2_CASTER_ABILITYINITIAL', -- retail
 	'SHIFT_KEY',
-	'SPELL_FAILED_NEED_MORE_ITEMS',
 	'TRADE_SKILLS',
 
 	-- namespaces
@@ -72,7 +62,6 @@ read_globals = {
 	'InCombatLockdown',
 	'IsAltKeyDown',
 	'IsControlKeyDown',
-	'IsPlayerSpell', -- deprecated
 	'IsShiftKeyDown',
 	'UnitClassBase',
 	'UnitHasVehicleUI',
