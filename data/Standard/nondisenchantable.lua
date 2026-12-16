@@ -6661,4 +6661,6 @@ addon.data.nondisenchantable = {
 	[288778] = true, -- Gaze of the Cosmic Watch
 	[288779] = true, -- Grasps of the Shaper
 	[288780] = true, -- Protocloak of Thulian Order
+	[293709] = true, -- Twilight Aspirant's Insignia of Alacrity
+	[293710] = true, -- Twilight Aspirant's Medallion
 }
