@@ -1,3 +1,9 @@
+### Changes in 120107.154-Release:
+
+- Changed: Update retail data
+- Changed: Update forever data
+- Fixed: Crude Wax Effigy not being disenchantable in Forever
+
 ### Changes in 120107.153-Release:
 
 - Changed: Now using insecure action buttons for broader compatibility
