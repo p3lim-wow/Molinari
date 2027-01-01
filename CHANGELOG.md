@@ -1,3 +1,7 @@
+### Changes in 120107.155-Release:
+
+- Fixed: Error in classic
+
 ### Changes in 120107.154-Release:
 
 - Changed: Update retail data
