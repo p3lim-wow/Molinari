@@ -106,7 +106,7 @@ function salvagers.disenchantable(itemID)
 	end
 
 	-- returns the spell used to disenchant the item if it can be disenchanted
-	if addon.data.disenchantable[itemID] then
+	if addon.data.disenchantable and addon.data.disenchantable[itemID] then
 		-- special items
 		return 13262
 	end
